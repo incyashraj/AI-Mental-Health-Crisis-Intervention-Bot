@@ -1,0 +1,32 @@
+# AI Mental Health Crisis Intervention Bot - Minimal Compatible Requirements
+# Python 3.13 compatible versions for development
+
+# Core ML and NLP - Essential only
+torch>=2.0.0
+transformers>=4.30.0
+datasets>=2.14.0
+scikit-learn>=1.3.0
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Web Framework and API
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-multipart>=0.0.6
+
+# Data Processing
+matplotlib>=3.7.0
+tqdm>=4.65.0
+
+# Configuration and Environment
+python-dotenv>=1.0.0
+pyyaml>=6.0
+
+# HTTP and API clients
+requests>=2.31.0
+aiofiles>=23.0.0
+
+# Development and Testing
+pytest>=7.4.0

@@ -1,0 +1,17 @@
+{
+  "test_timestamp": "2025-09-25T19:22:26.680831",
+  "test_type": "Basic Crisis Detection Logic",
+  "environment": "Bootstrap Development",
+  "tests_run": [
+    "Crisis indicator detection",
+    "Risk level mapping",
+    "Performance benchmarks",
+    "Configuration loading"
+  ],
+  "status": "PASSED",
+  "next_steps": [
+    "Install ML dependencies: pip install -r requirements-bootstrap.txt",
+    "Run full training: python bootstrap_train_and_deploy.py",
+    "Test API: python -m uvicorn src.api.crisis_detection_api:app --reload"
+  ]
+}

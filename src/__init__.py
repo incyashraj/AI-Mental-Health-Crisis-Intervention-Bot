@@ -1,0 +1,1 @@
+# AI Mental Health Crisis Intervention Bot - Bootstrap Development

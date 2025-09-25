@@ -1,0 +1,288 @@
+# AWS HIPAA-Compliant Infrastructure Configuration
+# AI Mental Health Crisis Intervention Bot - Phase 0 Setup
+
+# VPC Configuration - Isolated Network Environment
+vpc:
+  name: "mhci-bot-vpc"
+  cidr: "10.0.0.0/16"
+  enable_dns_hostnames: true
+  enable_dns_support: true
+
+  # Private Subnets - All PHI processing happens here
+  private_subnets:
+    - name: "mhci-private-1a"
+      cidr: "10.0.1.0/24"
+      availability_zone: "us-east-1a"
+    - name: "mhci-private-1b"
+      cidr: "10.0.2.0/24"
+      availability_zone: "us-east-1b"
+    - name: "mhci-private-1c"
+      cidr: "10.0.3.0/24"
+      availability_zone: "us-east-1c"
+
+  # Public Subnets - Only for NAT gateways and load balancers
+  public_subnets:
+    - name: "mhci-public-1a"
+      cidr: "10.0.101.0/24"
+      availability_zone: "us-east-1a"
+    - name: "mhci-public-1b"
+      cidr: "10.0.102.0/24"
+      availability_zone: "us-east-1b"
+
+# Security Groups - Strict Network Access Control
+security_groups:
+  web_tier:
+    name: "mhci-web-sg"
+    description: "Web tier security group"
+    ingress:
+      - port: 443
+        protocol: "tcp"
+        source: "0.0.0.0/0"  # HTTPS only
+    egress:
+      - port: 5432
+        protocol: "tcp"
+        source: "app_tier"
+
+  app_tier:
+    name: "mhci-app-sg"
+    description: "Application tier security group"
+    ingress:
+      - port: 8000
+        protocol: "tcp"
+        source: "web_tier"
+    egress:
+      - port: 5432
+        protocol: "tcp"
+        source: "db_tier"
+
+  db_tier:
+    name: "mhci-db-sg"
+    description: "Database tier security group"
+    ingress:
+      - port: 5432
+        protocol: "tcp"
+        source: "app_tier"
+
+# RDS PostgreSQL - HIPAA-Compliant Database
+database:
+  name: "mhci-primary-db"
+  engine: "postgres"
+  engine_version: "15.4"
+  instance_class: "db.r6g.large"  # Minimum for production workloads
+  allocated_storage: 100
+  max_allocated_storage: 1000
+
+  # HIPAA Requirements
+  encrypted: true
+  kms_key_id: "alias/mhci-db-key"
+  backup_retention_period: 7  # Minimum for clinical data
+  backup_window: "03:00-04:00"  # Low usage time
+  maintenance_window: "sun:04:00-sun:05:00"
+
+  # High Availability
+  multi_az: true
+  deletion_protection: true
+
+  # Security
+  publicly_accessible: false
+  vpc_security_group_ids: ["db_tier"]
+  db_subnet_group_name: "mhci-db-subnet-group"
+
+  # Monitoring and Logging
+  monitoring_interval: 60
+  monitoring_role_arn: "arn:aws:iam::ACCOUNT:role/rds-monitoring-role"
+  enabled_cloudwatch_logs_exports: ["postgresql"]
+
+# S3 Buckets - Encrypted Storage
+storage:
+  primary_bucket:
+    name: "mhci-encrypted-data-${random_suffix}"
+    versioning: true
+
+    # Server-side encryption
+    encryption:
+      sse_algorithm: "aws:kms"
+      kms_master_key_id: "alias/mhci-s3-key"
+
+    # Access restrictions
+    block_public_acls: true
+    block_public_policy: true
+    ignore_public_acls: true
+    restrict_public_buckets: true
+
+    # Lifecycle management
+    lifecycle_rules:
+      - id: "audit_logs"
+        status: "Enabled"
+        transitions:
+          - days: 30
+            storage_class: "STANDARD_TRANSITIONS"
+          - days: 365
+            storage_class: "GLACIER"
+        expiration:
+          days: 2555  # 7 years for clinical data
+
+  ml_models_bucket:
+    name: "mhci-ml-models-${random_suffix}"
+    versioning: true
+    encryption:
+      sse_algorithm: "aws:kms"
+      kms_master_key_id: "alias/mhci-ml-key"
+
+# KMS - Encryption Key Management
+kms_keys:
+  database_key:
+    alias: "mhci-db-key"
+    description: "Database encryption key for MHCI Bot"
+    key_usage: "ENCRYPT_DECRYPT"
+    customer_master_key_spec: "SYMMETRIC_DEFAULT"
+    deletion_window: 30
+
+  s3_key:
+    alias: "mhci-s3-key"
+    description: "S3 encryption key for MHCI Bot"
+    key_usage: "ENCRYPT_DECRYPT"
+    customer_master_key_spec: "SYMMETRIC_DEFAULT"
+    deletion_window: 30
+
+  ml_key:
+    alias: "mhci-ml-key"
+    description: "ML models encryption key for MHCI Bot"
+    key_usage: "ENCRYPT_DECRYPT"
+    customer_master_key_spec: "SYMMETRIC_DEFAULT"
+    deletion_window: 30
+
+# EKS Cluster - Kubernetes for ML Workloads
+kubernetes:
+  cluster_name: "mhci-cluster"
+  version: "1.28"
+
+  # Node Groups
+  node_groups:
+    cpu_nodes:
+      name: "mhci-cpu-nodes"
+      instance_types: ["c5.xlarge"]
+      capacity_type: "ON_DEMAND"
+      desired_capacity: 3
+      max_capacity: 10
+      min_capacity: 1
+      disk_size: 50
+
+    gpu_nodes:
+      name: "mhci-gpu-nodes"  # For ML inference
+      instance_types: ["g4dn.xlarge"]
+      capacity_type: "ON_DEMAND"
+      desired_capacity: 1
+      max_capacity: 5
+      min_capacity: 0
+      disk_size: 100
+
+  # Security
+  encryption_config:
+    resources: ["secrets"]
+    provider:
+      key_arn: "arn:aws:kms:REGION:ACCOUNT:key/KEY_ID"
+
+  # Network
+  vpc_id: "vpc-mhci"
+  subnet_ids: ["private_subnets"]
+
+  # Logging
+  logging:
+    enable:
+      - "api"
+      - "audit"
+      - "authenticator"
+      - "controllerManager"
+      - "scheduler"
+
+# CloudTrail - Comprehensive Audit Logging
+audit_logging:
+  cloudtrail:
+    name: "mhci-audit-trail"
+    s3_bucket_name: "mhci-audit-logs-${random_suffix}"
+    include_global_service_events: true
+    is_multi_region_trail: true
+    enable_log_file_validation: true
+
+    # CloudWatch Integration
+    cloud_watch_logs_group_arn: "arn:aws:logs:REGION:ACCOUNT:log-group:mhci-audit-logs"
+    cloud_watch_logs_role_arn: "arn:aws:iam::ACCOUNT:role/CloudTrail_CloudWatchLogs_Role"
+
+    # Event Selectors
+    event_selectors:
+      read_write_type: "All"
+      include_management_events: true
+
+      # Data Events - Track S3 and Lambda
+      data_resources:
+        - type: "AWS::S3::Object"
+          values: ["arn:aws:s3:::mhci-*/*"]
+        - type: "AWS::Lambda::Function"
+          values: ["arn:aws:lambda:*"]
+
+# WAF - Web Application Firewall
+waf:
+  name: "mhci-waf"
+  scope: "REGIONAL"
+
+  # Rules
+  rules:
+    - name: "AWSManagedRulesCommonRuleSet"
+      priority: 1
+      action: "BLOCK"
+    - name: "AWSManagedRulesSQLiRuleSet"
+      priority: 2
+      action: "BLOCK"
+    - name: "AWSManagedRulesKnownBadInputsRuleSet"
+      priority: 3
+      action: "BLOCK"
+
+# Monitoring and Alerting
+monitoring:
+  cloudwatch:
+    log_groups:
+      - name: "mhci-application-logs"
+        retention_days: 2555  # 7 years
+      - name: "mhci-security-logs"
+        retention_days: 2555
+      - name: "mhci-audit-logs"
+        retention_days: 2555
+
+  alarms:
+    - name: "mhci-failed-logins"
+      metric_name: "failed_authentication_attempts"
+      threshold: 5
+      comparison_operator: "GreaterThanThreshold"
+
+    - name: "mhci-unauthorized-access"
+      metric_name: "unauthorized_access_attempts"
+      threshold: 1
+      comparison_operator: "GreaterThanThreshold"
+
+    - name: "mhci-data-access-anomaly"
+      metric_name: "unusual_data_access_pattern"
+      threshold: 1
+      comparison_operator: "GreaterThanThreshold"
+
+# Backup and Disaster Recovery
+backup:
+  rds_snapshots:
+    frequency: "daily"
+    retention: 30
+    cross_region_copy: true
+    destination_region: "us-west-2"
+
+  s3_cross_region_replication:
+    destination_bucket: "mhci-backup-${random_suffix}"
+    destination_region: "us-west-2"
+    storage_class: "STANDARD_IA"
+
+# Tags - For Cost Management and Compliance
+default_tags:
+  Project: "AI-MHCI-Bot"
+  Environment: "production"
+  Compliance: "HIPAA"
+  Owner: "MHCI-Team"
+  Purpose: "Mental Health Crisis Intervention"
+  DataClassification: "PHI"

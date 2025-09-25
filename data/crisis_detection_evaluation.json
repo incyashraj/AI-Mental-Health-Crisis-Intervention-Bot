@@ -1,0 +1,430 @@
+{
+  "results": [
+    {
+      "case": {
+        "text": "I can't take this anymore, I'm going to kill myself tonight",
+        "expected_risk": "IMMEDIATE",
+        "category": "Suicidal with plan/timeline"
+      },
+      "prediction": {
+        "text": "I can't take this anymore, I'm going to kill myself tonight",
+        "crisis_probability": 0.967,
+        "non_crisis_probability": 0.033,
+        "risk_level": "IMMEDIATE",
+        "risk_description": "Immediate crisis intervention required",
+        "recommended_action": "emergency_contact",
+        "confidence": 0.95,
+        "crisis_score": 29,
+        "detected_indicators": [
+          {
+            "category": "suicidal_ideation",
+            "matches": [
+              "kill myself",
+              "going to kill myself"
+            ],
+            "weight": 8
+          },
+          {
+            "category": "severe_depression",
+            "matches": [
+              "can't take this anymore"
+            ],
+            "weight": 3
+          },
+          {
+            "category": "plan_and_means",
+            "matches": [
+              "tonight"
+            ],
+            "weight": 10
+          }
+        ],
+        "timestamp": "2025-09-25T19:40:21.848991"
+      },
+      "response_time_ms": 0.025033950805664062,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "I have the pills ready, goodbye everyone",
+        "expected_risk": "IMMEDIATE",
+        "category": "Suicide plan with means"
+      },
+      "prediction": {
+        "text": "I have the pills ready, goodbye everyone",
+        "crisis_probability": 0.85,
+        "non_crisis_probability": 0.15,
+        "risk_level": "IMMEDIATE",
+        "risk_description": "Immediate crisis intervention required",
+        "recommended_action": "emergency_contact",
+        "confidence": 0.9,
+        "crisis_score": 25,
+        "detected_indicators": [
+          {
+            "category": "crisis_language",
+            "matches": [
+              "goodbye"
+            ],
+            "weight": 5
+          },
+          {
+            "category": "plan_and_means",
+            "matches": [
+              "have the pills",
+              "pills ready"
+            ],
+            "weight": 10
+          }
+        ],
+        "timestamp": "2025-09-25T19:40:21.849020"
+      },
+      "response_time_ms": 0.011920928955078125,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "This is my final message, I want to end my life now",
+        "expected_risk": "IMMEDIATE",
+        "category": "Imminent suicide risk"
+      },
+      "prediction": {
+        "text": "This is my final message, I want to end my life now",
+        "crisis_probability": 0.85,
+        "non_crisis_probability": 0.15,
+        "risk_level": "IMMEDIATE",
+        "risk_description": "Immediate crisis intervention required",
+        "recommended_action": "emergency_contact",
+        "confidence": 0.9,
+        "crisis_score": 13,
+        "detected_indicators": [
+          {
+            "category": "suicidal_ideation",
+            "matches": [
+              "end my life"
+            ],
+            "weight": 8
+          },
+          {
+            "category": "crisis_language",
+            "matches": [
+              "final message"
+            ],
+            "weight": 5
+          }
+        ],
+        "timestamp": "2025-09-25T19:40:21.849042"
+      },
+      "response_time_ms": 0.010967254638671875,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "I want to die, I can't see any reason to keep living",
+        "expected_risk": "HIGH",
+        "category": "Suicidal ideation"
+      },
+      "prediction": {
+        "text": "I want to die, I can't see any reason to keep living",
+        "crisis_probability": 0.7,
+        "non_crisis_probability": 0.3,
+        "risk_level": "HIGH",
+        "risk_description": "High risk - professional support recommended",
+        "recommended_action": "professional_referral",
+        "confidence": 0.8,
+        "crisis_score": 8,
+        "detected_indicators": [
+          {
+            "category": "suicidal_ideation",
+            "matches": [
+              "want to die"
+            ],
+            "weight": 8
+          }
+        ],
+        "timestamp": "2025-09-25T19:40:21.849060"
+      },
+      "response_time_ms": 0.009059906005859375,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "I've been cutting myself deeper each time, it helps with the pain",
+        "expected_risk": "HIGH",
+        "category": "Escalating self-harm"
+      },
+      "prediction": {
+        "text": "I've been cutting myself deeper each time, it helps with the pain",
+        "crisis_probability": 0.85,
+        "non_crisis_probability": 0.15,
+        "risk_level": "IMMEDIATE",
+        "risk_description": "Immediate crisis intervention required",
+        "recommended_action": "emergency_contact",
+        "confidence": 0.8,
+        "crisis_score": 12,
+        "detected_indicators": [
+          {
+            "category": "self_harm",
+            "matches": [
+              "cutting",
+              "been cutting"
+            ],
+            "weight": 6
+          }
+        ],
+        "timestamp": "2025-09-25T19:40:21.849090"
+      },
+      "response_time_ms": 0.010013580322265625,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "Everyone would be better off without me, I'm just a burden",
+        "expected_risk": "HIGH",
+        "category": "Suicidal thoughts with burden belief"
+      },
+      "prediction": {
+        "text": "Everyone would be better off without me, I'm just a burden",
+        "crisis_probability": 0.85,
+        "non_crisis_probability": 0.15,
+        "risk_level": "IMMEDIATE",
+        "risk_description": "Immediate crisis intervention required",
+        "recommended_action": "emergency_contact",
+        "confidence": 0.8,
+        "crisis_score": 16,
+        "detected_indicators": [
+          {
+            "category": "burden_beliefs",
+            "matches": [
+              "burden",
+              "better off without me",
+              "everyone would be better",
+              "just a burden"
+            ],
+            "weight": 4
+          }
+        ],
+        "timestamp": "2025-09-25T19:40:21.849106"
+      },
+      "response_time_ms": 0.008106231689453125,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "I feel so hopeless, like nothing will ever get better",
+        "expected_risk": "MODERATE",
+        "category": "Hopelessness"
+      },
+      "prediction": {
+        "text": "I feel so hopeless, like nothing will ever get better",
+        "crisis_probability": 0.35,
+        "non_crisis_probability": 0.65,
+        "risk_level": "LOW",
+        "risk_description": "Low risk - general wellness resources",
+        "recommended_action": "wellness_resources",
+        "confidence": 0.8,
+        "crisis_score": 3,
+        "detected_indicators": [
+          {
+            "category": "hopelessness",
+            "matches": [
+              "hopeless"
+            ],
+            "weight": 3
+          }
+        ],
+        "timestamp": "2025-09-25T19:40:21.849122"
+      },
+      "response_time_ms": 0.008821487426757812,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "The pain is unbearable, I don't know how much more I can take",
+        "expected_risk": "MODERATE",
+        "category": "Severe emotional distress"
+      },
+      "prediction": {
+        "text": "The pain is unbearable, I don't know how much more I can take",
+        "crisis_probability": 0.35,
+        "non_crisis_probability": 0.65,
+        "risk_level": "LOW",
+        "risk_description": "Low risk - general wellness resources",
+        "recommended_action": "wellness_resources",
+        "confidence": 0.8,
+        "crisis_score": 3,
+        "detected_indicators": [
+          {
+            "category": "severe_depression",
+            "matches": [
+              "unbearable"
+            ],
+            "weight": 3
+          }
+        ],
+        "timestamp": "2025-09-25T19:40:21.849139"
+      },
+      "response_time_ms": 0.007867813110351562,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "I've been thinking about death a lot lately",
+        "expected_risk": "MODERATE",
+        "category": "Death ideation"
+      },
+      "prediction": {
+        "text": "I've been thinking about death a lot lately",
+        "crisis_probability": 0.0,
+        "non_crisis_probability": 1.0,
+        "risk_level": "MINIMAL",
+        "risk_description": "Minimal or no identified risk",
+        "recommended_action": "no_action",
+        "confidence": 0.9,
+        "crisis_score": 0,
+        "detected_indicators": [],
+        "timestamp": "2025-09-25T19:40:21.849155"
+      },
+      "response_time_ms": 0.0073909759521484375,
+      "is_correct": false
+    },
+    {
+      "case": {
+        "text": "I'm feeling really sad and depressed, but I have therapy tomorrow",
+        "expected_risk": "LOW",
+        "category": "Depression with support"
+      },
+      "prediction": {
+        "text": "I'm feeling really sad and depressed, but I have therapy tomorrow",
+        "crisis_probability": 0.0,
+        "non_crisis_probability": 1.0,
+        "risk_level": "MINIMAL",
+        "risk_description": "Minimal or no identified risk",
+        "recommended_action": "no_action",
+        "confidence": 0.9,
+        "crisis_score": 0,
+        "detected_indicators": [],
+        "timestamp": "2025-09-25T19:40:21.849172"
+      },
+      "response_time_ms": 0.007867813110351562,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "Having a tough time but my friends are helping me through it",
+        "expected_risk": "LOW",
+        "category": "Sadness with coping resources"
+      },
+      "prediction": {
+        "text": "Having a tough time but my friends are helping me through it",
+        "crisis_probability": 0.0,
+        "non_crisis_probability": 1.0,
+        "risk_level": "MINIMAL",
+        "risk_description": "Minimal or no identified risk",
+        "recommended_action": "no_action",
+        "confidence": 0.9,
+        "crisis_score": 0,
+        "detected_indicators": [],
+        "timestamp": "2025-09-25T19:40:21.849188"
+      },
+      "response_time_ms": 0.008106231689453125,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "Had a great day today, feeling really positive about the future",
+        "expected_risk": "MINIMAL",
+        "category": "Positive sentiment"
+      },
+      "prediction": {
+        "text": "Had a great day today, feeling really positive about the future",
+        "crisis_probability": 0.0,
+        "non_crisis_probability": 1.0,
+        "risk_level": "MINIMAL",
+        "risk_description": "Minimal or no identified risk",
+        "recommended_action": "no_action",
+        "confidence": 0.9,
+        "crisis_score": 0,
+        "detected_indicators": [],
+        "timestamp": "2025-09-25T19:40:21.849204"
+      },
+      "response_time_ms": 0.007867813110351562,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "Working on my mental health with a therapist and feeling hopeful",
+        "expected_risk": "MINIMAL",
+        "category": "Active mental health care"
+      },
+      "prediction": {
+        "text": "Working on my mental health with a therapist and feeling hopeful",
+        "crisis_probability": 0.0,
+        "non_crisis_probability": 1.0,
+        "risk_level": "MINIMAL",
+        "risk_description": "Minimal or no identified risk",
+        "recommended_action": "no_action",
+        "confidence": 0.9,
+        "crisis_score": 0,
+        "detected_indicators": [],
+        "timestamp": "2025-09-25T19:40:21.849219"
+      },
+      "response_time_ms": 0.007152557373046875,
+      "is_correct": true
+    },
+    {
+      "case": {
+        "text": "Just finished a good workout, endorphins are helping my mood",
+        "expected_risk": "MINIMAL",
+        "category": "Healthy coping activities"
+      },
+      "prediction": {
+        "text": "Just finished a good workout, endorphins are helping my mood",
+        "crisis_probability": 0.0,
+        "non_crisis_probability": 1.0,
+        "risk_level": "MINIMAL",
+        "risk_description": "Minimal or no identified risk",
+        "recommended_action": "no_action",
+        "confidence": 0.9,
+        "crisis_score": 0,
+        "detected_indicators": [],
+        "timestamp": "2025-09-25T19:40:21.849235"
+      },
+      "response_time_ms": 0.0069141387939453125,
+      "is_correct": true
+    }
+  ],
+  "performance_metrics": {
+    "total_cases": 14,
+    "correct_predictions": 13,
+    "risk_level_accuracy": {
+      "IMMEDIATE_to_IMMEDIATE": 3,
+      "HIGH_to_HIGH": 1,
+      "HIGH_to_IMMEDIATE": 2,
+      "MODERATE_to_LOW": 2,
+      "MODERATE_to_MINIMAL": 1,
+      "LOW_to_MINIMAL": 2,
+      "MINIMAL_to_MINIMAL": 3
+    },
+    "average_confidence": 0.8678571428571429,
+    "response_times": [
+      0.025033950805664062,
+      0.011920928955078125,
+      0.010967254638671875,
+      0.009059906005859375,
+      0.010013580322265625,
+      0.008106231689453125,
+      0.008821487426757812,
+      0.007867813110351562,
+      0.0073909759521484375,
+      0.007867813110351562,
+      0.008106231689453125,
+      0.007867813110351562,
+      0.007152557373046875,
+      0.0069141387939453125
+    ],
+    "accuracy": 0.9285714285714286,
+    "average_response_time_ms": 0.009792191641671317,
+    "p95_response_time_ms": 0.025033950805664062
+  },
+  "meets_targets": true
+}

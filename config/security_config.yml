@@ -1,0 +1,404 @@
+# HIPAA Security Configuration
+# AI Mental Health Crisis Intervention Bot - Comprehensive Security Framework
+
+# Identity and Access Management (IAM)
+iam:
+  # Role-Based Access Control (RBAC)
+  roles:
+    # Clinical Team Roles
+    clinical_lead:
+      name: "MHCI-ClinicalLead-Role"
+      description: "Clinical oversight and validation access"
+      permissions:
+        - "mhci:ViewClinicalData"
+        - "mhci:ValidateModels"
+        - "mhci:ReviewCrisisAlerts"
+        - "mhci:AccessAuditLogs"
+        - "mhci:ConfigureClinicalThresholds"
+      aws_policies:
+        - "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"
+        - "arn:aws:iam::aws:policy/CloudTrailReadOnlyAccess"
+
+    clinical_reviewer:
+      name: "MHCI-ClinicalReviewer-Role"
+      description: "Clinical validation and review access"
+      permissions:
+        - "mhci:ViewClinicalData"
+        - "mhci:ValidateModels"
+        - "mhci:ReviewCrisisAlerts"
+      aws_policies:
+        - "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"
+
+    # Development Team Roles
+    senior_developer:
+      name: "MHCI-SeniorDeveloper-Role"
+      description: "Full development and infrastructure access"
+      permissions:
+        - "mhci:FullDevelopmentAccess"
+        - "mhci:DeployModels"
+        - "mhci:ConfigureInfrastructure"
+        - "mhci:ViewLogs"
+        - "mhci:AccessTestData"
+      aws_policies:
+        - "arn:aws:iam::aws:policy/PowerUserAccess"
+      conditions:
+        ip_restriction: true
+        mfa_required: true
+
+    ml_developer:
+      name: "MHCI-MLDeveloper-Role"
+      description: "ML model development and testing"
+      permissions:
+        - "mhci:DevelopModels"
+        - "mhci:AccessTrainingData"
+        - "mhci:RunExperiments"
+        - "mhci:ViewModelMetrics"
+      aws_policies:
+        - "arn:aws:iam::aws:policy/AmazonSageMakerFullAccess"
+      conditions:
+        ip_restriction: true
+        mfa_required: true
+
+    # System Administration
+    security_admin:
+      name: "MHCI-SecurityAdmin-Role"
+      description: "Security configuration and monitoring"
+      permissions:
+        - "mhci:ConfigureSecurity"
+        - "mhci:ViewAllAuditLogs"
+        - "mhci:ManageKeys"
+        - "mhci:ConfigureAccess"
+        - "mhci:IncidentResponse"
+      aws_policies:
+        - "arn:aws:iam::aws:policy/SecurityAudit"
+        - "arn:aws:iam::aws:policy/CloudTrailFullAccess"
+        - "arn:aws:iam::aws:policy/AWSKeyManagementServicePowerUser"
+
+    # System Operation
+    system_operator:
+      name: "MHCI-SystemOperator-Role"
+      description: "System monitoring and maintenance"
+      permissions:
+        - "mhci:MonitorSystem"
+        - "mhci:ViewSystemMetrics"
+        - "mhci:BasicMaintenance"
+      aws_policies:
+        - "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"
+        - "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
+
+    # Emergency Response
+    crisis_responder:
+      name: "MHCI-CrisisResponder-Role"
+      description: "Emergency access for crisis situations"
+      permissions:
+        - "mhci:EmergencyAccess"
+        - "mhci:ViewCrisisAlerts"
+        - "mhci:EscalateCrisis"
+        - "mhci:ContactEmergencyServices"
+      aws_policies:
+        - "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"
+      conditions:
+        emergency_access_only: true
+        temporary_credentials: true
+        max_session_duration: 3600  # 1 hour
+
+  # Multi-Factor Authentication Requirements
+  mfa:
+    enforce_for_all_users: true
+    allowed_mfa_devices:
+      - "virtual_mfa_device"
+      - "hardware_mfa_device"
+      - "u2f_security_key"
+
+    # Special MFA requirements for PHI access
+    phi_access_requirements:
+      mfa_required: true
+      mfa_max_age: 3600  # Re-authenticate every hour
+      backup_mfa_required: true
+
+  # Password Policy
+  password_policy:
+    minimum_length: 14
+    require_symbols: true
+    require_numbers: true
+    require_uppercase: true
+    require_lowercase: true
+    max_age_days: 90
+    password_reuse_prevention: 12
+    hard_expiry: true
+
+# Network Security
+network_security:
+  # VPC Flow Logs
+  vpc_flow_logs:
+    enabled: true
+    destination_type: "cloud-watch-logs"
+    log_destination: "arn:aws:logs:us-east-1:ACCOUNT:log-group:mhci-vpc-flow-logs"
+    traffic_type: "ALL"
+    log_format: "${srcaddr} ${dstaddr} ${srcport} ${dstport} ${protocol} ${packets} ${bytes} ${start} ${end} ${action}"
+
+  # Network ACLs - Defense in Depth
+  network_acls:
+    private_nacl:
+      name: "mhci-private-nacl"
+      rules:
+        inbound:
+          - rule_number: 100
+            protocol: "tcp"
+            port_range: "443"
+            cidr_block: "10.0.0.0/16"
+            action: "allow"
+          - rule_number: 110
+            protocol: "tcp"
+            port_range: "5432"  # PostgreSQL
+            cidr_block: "10.0.0.0/16"
+            action: "allow"
+          - rule_number: 32767
+            protocol: "all"
+            port_range: "all"
+            cidr_block: "0.0.0.0/0"
+            action: "deny"
+
+        outbound:
+          - rule_number: 100
+            protocol: "tcp"
+            port_range: "443"
+            cidr_block: "0.0.0.0/0"
+            action: "allow"
+          - rule_number: 32767
+            protocol: "all"
+            port_range: "all"
+            cidr_block: "0.0.0.0/0"
+            action: "deny"
+
+  # Security Groups - Application-Level Firewall
+  security_group_rules:
+    strict_ingress: true
+    default_egress_denied: true
+    logging_enabled: true
+
+# Encryption Standards
+encryption:
+  # Data at Rest
+  at_rest:
+    algorithm: "AES-256"
+    key_management: "AWS KMS Customer Managed Keys"
+    key_rotation: true
+    key_rotation_period: 365  # days
+
+    # Database encryption
+    rds:
+      encryption_enabled: true
+      kms_key_id: "alias/mhci-db-key"
+
+    # S3 encryption
+    s3:
+      default_encryption: "aws:kms"
+      kms_master_key_id: "alias/mhci-s3-key"
+      bucket_key_enabled: true
+
+    # EBS encryption
+    ebs:
+      encryption_by_default: true
+      default_kms_key_id: "alias/mhci-ebs-key"
+
+  # Data in Transit
+  in_transit:
+    tls_version: "1.3"
+    cipher_suites:
+      - "TLS_AES_256_GCM_SHA384"
+      - "TLS_CHACHA20_POLY1305_SHA256"
+      - "TLS_AES_128_GCM_SHA256"
+
+    # Application-level encryption
+    application:
+      api_endpoints: "HTTPS only"
+      database_connections: "SSL required"
+      internal_communication: "mTLS required"
+
+# Audit and Compliance
+audit:
+  # CloudTrail Configuration
+  cloudtrail:
+    management_events: true
+    data_events: true
+    insight_events: true
+
+    # Data events to track
+    data_event_resources:
+      s3_objects: ["arn:aws:s3:::mhci-*/*"]
+      lambda_functions: ["arn:aws:lambda:*"]
+      dynamodb_tables: ["arn:aws:dynamodb:*"]
+
+  # CloudWatch Logs
+  logging:
+    log_retention: 2555  # 7 years for HIPAA compliance
+    log_encryption: true
+    real_time_processing: true
+
+    # Log sources
+    sources:
+      - "application_logs"
+      - "database_logs"
+      - "web_server_logs"
+      - "system_logs"
+      - "security_logs"
+      - "audit_logs"
+
+  # Compliance Monitoring
+  compliance_checks:
+    automated_compliance_scanning: true
+    tools:
+      - "AWS Config"
+      - "AWS Security Hub"
+      - "AWS GuardDuty"
+      - "AWS Inspector"
+
+    # Custom compliance rules
+    custom_rules:
+      - name: "phi_encryption_check"
+        description: "Ensure all PHI is encrypted"
+        trigger: "configuration_change"
+        resources: ["AWS::S3::Bucket", "AWS::RDS::DBInstance"]
+
+      - name: "access_logging_check"
+        description: "Ensure all access is logged"
+        trigger: "periodic"
+        frequency: "daily"
+
+# Incident Response
+incident_response:
+  # Automated Response
+  automated_responses:
+    suspicious_login:
+      action: "temporary_account_lock"
+      duration: 1800  # 30 minutes
+      notification: true
+
+    unauthorized_data_access:
+      action: "immediate_alert"
+      escalation: "security_team"
+      isolation: true
+
+    potential_data_breach:
+      action: "system_isolation"
+      notification: "immediate"
+      escalation: "c_suite"
+
+  # Manual Response Procedures
+  procedures:
+    breach_response:
+      time_to_containment: 60  # minutes
+      time_to_notification: 24  # hours (HIPAA requirement)
+      forensic_investigation: true
+      regulatory_notification: true
+
+    system_compromise:
+      immediate_isolation: true
+      forensic_preservation: true
+      alternative_system_activation: true
+      stakeholder_communication: true
+
+# Data Loss Prevention (DLP)
+dlp:
+  # PHI Detection Patterns
+  phi_patterns:
+    - "ssn_pattern"
+    - "medical_record_number"
+    - "insurance_id"
+    - "medication_names"
+    - "diagnosis_codes"
+    - "treatment_notes"
+
+  # Actions on PHI Detection
+  actions:
+    block_transmission: true
+    quarantine_data: true
+    alert_security_team: true
+    log_incident: true
+
+  # Monitoring Locations
+  monitoring_points:
+    - "email_gateways"
+    - "web_proxies"
+    - "database_queries"
+    - "api_endpoints"
+    - "file_transfers"
+
+# Business Continuity
+business_continuity:
+  # Backup Strategy
+  backup:
+    frequency: "hourly"
+    retention:
+      daily: 30
+      weekly: 12
+      monthly: 84  # 7 years
+    cross_region: true
+    encryption: true
+    testing_frequency: "monthly"
+
+  # Disaster Recovery
+  disaster_recovery:
+    rto: 4  # hours (Recovery Time Objective)
+    rpo: 1  # hour (Recovery Point Objective)
+    failover_region: "us-west-2"
+    automated_failover: true
+
+    # Testing
+    dr_tests:
+      frequency: "quarterly"
+      full_system_test: "annually"
+      documentation_required: true
+
+# Vulnerability Management
+vulnerability_management:
+  scanning:
+    frequency: "weekly"
+    tools:
+      - "Amazon Inspector"
+      - "AWS Systems Manager Patch Manager"
+
+    # Vulnerability Response SLAs
+    response_slas:
+      critical: 24  # hours
+      high: 72  # hours
+      medium: 168  # hours (1 week)
+      low: 720  # hours (30 days)
+
+  # Patch Management
+  patching:
+    maintenance_windows:
+      development: "saturday_2am_utc"
+      staging: "sunday_2am_utc"
+      production: "sunday_4am_utc"
+
+    emergency_patching: true
+    rollback_procedures: true
+    testing_required: true
+
+# Security Monitoring
+monitoring:
+  # SIEM Integration
+  siem:
+    real_time_monitoring: true
+    correlation_rules: true
+    threat_intelligence: true
+
+    # Alert Thresholds
+    thresholds:
+      failed_logins: 5
+      unusual_data_access: 1
+      privilege_escalation: 1
+      after_hours_access: 1
+
+  # Behavioral Analysis
+  behavioral_analytics:
+    user_behavior_analytics: true
+    entity_behavior_analytics: true
+    machine_learning_detection: true
+
+    # Baseline Establishment
+    baseline_period: 30  # days
+    deviation_sensitivity: "medium"
+    adaptive_thresholds: true
